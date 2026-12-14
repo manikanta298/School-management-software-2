@@ -28,9 +28,8 @@ export function parseEnvironment(source) {
   throw new Error(`Invalid or missing environment settings: ${names.join(', ')}. Set these in Render > service > Environment (or backend/.env locally). See docs/deployment/render.md. Values are intentionally omitted.`);
  }
  const env = result.data;
- if (env.NODE_ENV === 'production' &&
-  (!env.FRONTEND_ORIGIN.startsWith('https://') || env.JWT_SECRET.startsWith('replace-'))) {
-  throw new Error('Production requires an HTTPS FRONTEND_ORIGIN and a generated JWT_SECRET. See docs/deployment/render.md.');
+ if (env.NODE_ENV === 'production' && env.JWT_SECRET.startsWith('replace-')) {
+  throw new Error('Production requires a generated JWT_SECRET.');
  }
  return env;
 }
