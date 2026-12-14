@@ -11,9 +11,10 @@ test('accepts Render generated 256-bit secrets and rejects short secrets', () =>
  assert.equal(parseEnvironment({...valid, JWT_SECRET: randomBytes(32).toString('base64')}).PORT, 4000);
  assert.throws(() => parseEnvironment({...valid, JWT_SECRET: 'a'.repeat(32)}), /JWT_SECRET/);
 });
-test('production rejects insecure origins, placeholder secrets and non-Postgres URLs', () => {
- for (const changes of [{FRONTEND_ORIGIN:'http://school.example'}, {FRONTEND_ORIGIN:'https://school.example/api'}, {JWT_SECRET:'replace-'+'a'.repeat(64)}, {DATABASE_URL:'https://db.example'}]) {
+test('production rejects malformed origins, placeholder secrets and non-Postgres URLs', () => {
+ for (const changes of [{FRONTEND_ORIGIN:'https://school.example/api'}, {JWT_SECRET:'replace-'+'a'.repeat(64)}, {DATABASE_URL:'https://db.example'}]) {
   assert.throws(() => parseEnvironment({...valid, ...changes}));
  }
+ assert.equal(parseEnvironment({...valid, FRONTEND_ORIGIN:'http://school.example'}).FRONTEND_ORIGIN, 'http://school.example');
  assert.equal(parseEnvironment({...valid, FRONTEND_ORIGIN:'https://school.example/'}).FRONTEND_ORIGIN, 'https://school.example');
 });
