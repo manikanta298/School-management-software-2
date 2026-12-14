@@ -2,7 +2,8 @@ import * as users from '../models/users.js';
 import * as auth from '../services/auth.js';
 import { pool } from '../config/db.js';
 import { env } from '../config/env.js';
-const cookieOptions={httpOnly:true,secure:env.FRONTEND_ORIGIN.startsWith('https://'),sameSite:'strict',path:'/api/auth'};
+import { buildCookieOptions } from '../config/cookies.js';
+const cookieOptions=buildCookieOptions(env.FRONTEND_ORIGIN);
 function sendSession(res,result) {res.cookie('refreshToken',result.refresh,{...cookieOptions,maxAge:7*86400000});res.json({accessToken:result.accessToken,user:result.user,activeSchoolId:result.schoolId});}
 export async function login(req,res) {
  const user=await users.byEmail(req.body.email);
