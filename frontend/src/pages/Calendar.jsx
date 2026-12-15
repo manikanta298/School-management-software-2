@@ -11,7 +11,7 @@ export default function Calendar({user}){
   api(`/calendar?limit=200${type?`&event_type=${type}`:''}`).then(d=>{if(active)setItems(d.items);}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setLoading(false);});
   return()=>{active=false;};
  },[type,revision]);
- const change=key=>e=>setForm({...form,[key]:e.target.value});
+ const change=key=>e=>{const value=e.target.value;setForm(f=>({...f,[key]:value}));};
  async function run(fn,message){setBusy(true);setError('');setNotice('');try{await fn();setRevision(v=>v+1);setNotice(message);}catch(e){setError(e.message);}finally{setBusy(false);}}
  const save=e=>{e.preventDefault();run(async()=>{await api(editing?`/calendar/${editing}`:'/calendar',{method:editing?'PUT':'POST',body:{title:form.title,description:form.description||null,event_type:form.event_type,starts_on:form.starts_on,ends_on:form.ends_on||form.starts_on}});setForm(blank);setEditing(null);},'Event saved.');};
  return <section><h1>School calendar</h1><p className="muted">Upcoming and ongoing holidays, events, exams and meetings.</p>
