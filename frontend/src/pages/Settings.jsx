@@ -16,14 +16,14 @@ export default function Settings({user}){
   return()=>{active=false;};
  },[]);
 
- async function saveProfile(e){e.preventDefault();setBusy(true);setError('');setNotice('');try{const d=await api('/settings/school',{method:'PUT',body:draft});setProfile(d.item);setNotice('School profile saved.');}catch(e){setError(e.message);}finally{setBusy(false);}}
+ async function saveProfile(e){e.preventDefault();setBusy(true);setError('');setNotice('');try{const d=await api('/settings/school',{method:'PUT',body:Object.fromEntries(Object.entries(draft).filter(([k])=>['display_name','address','phone','email','principal_name','letterhead_text'].includes(k)).map(([k,v])=>[k,typeof v==='string'&&v.trim()===''&&k!=='display_name'?null:v]))});setProfile(d.item);setNotice('School profile saved.');}catch(e){setError(e.message);}finally{setBusy(false);}}
  async function uploadLogo(e){e.preventDefault();const file=e.currentTarget.logo.files[0];if(!file)return;if(file.size>524288){setError('Logo must be ≤512 KiB.');return;}const reader=new FileReader();reader.onload=async()=>{setLogoBusy(true);setError('');setNotice('');try{const data=reader.result.split(',')[1];const mime=file.type==='image/jpeg'?'image/jpeg':'image/png';await api('/settings/school/logo',{method:'PUT',body:{mime,data}});setNotice('Logo uploaded.');}catch(e){setError(e.message);}finally{setLogoBusy(false);}};reader.readAsDataURL(file);}
  async function savePrefs(e){e.preventDefault();setBusy(true);setError('');setNotice('');try{const items=Object.entries(prefDraft).filter(([k,v])=>k&&v).map(([channel,digest])=>({channel,enabled:true,digest}));const d=await api('/settings/notifications',{method:'PUT',body:{preferences:items}});setPrefs(d.items);setNotice('Notification preferences saved.');}catch(e){setError(e.message);}finally{setBusy(false);}}
  async function enrollMfa(e){e.preventDefault();setBusy(true);setError('');try{const d=await api('/auth/mfa/enroll',{method:'POST'});setMfaSecret(d);}catch(e){setError(e.message);}finally{setBusy(false);}}
  async function verifyMfa(e){e.preventDefault();setBusy(true);setError('');setNotice('');try{await api('/auth/mfa/verify',{method:'POST',body:{token:mfaToken}});setMfaSecret(null);setMfaToken('');const s=await api('/auth/mfa/status');setMfa(s);setNotice('MFA verified.');}catch(e){setError(e.message);}finally{setBusy(false);}}
  async function unenrollMfa(){if(!window.confirm('Disable MFA for your account?'))return;setBusy(true);setError('');try{await api('/auth/mfa/unenroll',{method:'POST'});const s=await api('/auth/mfa/status');setMfa(s);setNotice('MFA disabled.');}catch(e){setError(e.message);}finally{setBusy(false);}}
 
- const field=(key,label,type='text')=><label>{label}<input type={type} value={draft[key]??''} onChange={e=>setDraft({...draft,[key]:e.target.value})} disabled={!admin}/></label>;
+ const field=(key,label,type='text')=><label>{label}<input type={type} value={draft[key]??''} onChange={e=>{const value=e.target.value;setDraft(d=>({...d,[key]:value}));}} disabled={!admin}/></label>;
 
  return <section><p className="eyebrow">SCHOOL SETTINGS</p><h1>Settings</h1>
  {error&&<p className="error" role="alert">{error}</p>}{notice&&<p className="notice" role="status">{notice}</p>}

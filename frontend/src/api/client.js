@@ -67,7 +67,7 @@ export async function api(path,{method='GET',body}={},retry=true) {
   await restore();return api(path,{method,body},false);
  }
  const data=await parseBody(response);
- if(!response.ok) throw new Error(data?.message || 'Request failed');
+ if(!response.ok){const detail=data?.errors&&typeof data.errors==='object'?Object.entries(data.errors).map(([k,v])=>`${k}: ${[].concat(v).join(', ')}`).join('; '):'';throw new Error(detail?`${data?.message||'Request failed'} (${detail})`:(data?.message||'Request failed'));}
  if(data?.accessToken) accessToken=data.accessToken;
  return data;
 }
